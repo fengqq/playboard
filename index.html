@@ -74,6 +74,8 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .ln{pointer-events:none}
 .ln .body{fill:none;stroke:#1b1b1b;stroke-width:.34;stroke-linecap:round;stroke-linejoin:round}
 .ln .body.pass{stroke-dasharray:1.1 .9}
+.ln .body.pen{stroke:#7b2cbf;stroke-width:.42}
+.ln .body.pen.area{fill:rgba(123,44,191,.18)}
 .ln .head{fill:#1b1b1b}
 .ln .hit{fill:none;stroke:transparent;stroke-width:2.6}
 svg.erase .ln .hit{pointer-events:stroke}
@@ -119,6 +121,7 @@ body.playing #bar,body.playing #side{opacity:.5;pointer-events:none}
         <button data-tool="pass" title="2"></button>
         <button data-tool="dribble" title="3"></button>
         <button data-tool="screen" title="4"></button>
+        <button data-tool="pen" title="5"></button>
         <button data-tool="erase" title="E"></button>
       </div>
       <div class="grp">
@@ -199,7 +202,7 @@ const svg=$('#svg'),gV=$('#gV'),gC=$('#gC'),gL=$('#gL'),gT=$('#gT'),gP=$('#gP'),
 /* ---------- 中英文 / i18n ---------- */
 const TX={
 zh:{title:'篮球战术板',us:'我方',teamL:'队名（可不填）',plays:'战术',newP:'＋ 新建',rosterH:'名单（先后点两人换人）',edit:'编辑',exp:'导出备份',imp:'导入',
- move:'移动',cut:'跑位 →',pass:'传球 ⇢',dribble:'运球 ∿',screen:'掩护 ⊣',erase:'擦线',undo:'撤销',clear:'清线',reset:'复位',
+ move:'移动',cut:'跑位 →',pass:'传球 ⇢',dribble:'运球 ∿',screen:'掩护 ⊣',pen:'画笔 ✎',erase:'擦线',undo:'撤销',clear:'清线',reset:'复位',
  half:'半场',full:'全场',rot:'旋转 ⟳',atkL:'← 攻左篮',atkR:'攻右篮 →',off:'进攻',def:'防守',opp:'对方',fs:'全屏',lang:'EN',
  addStep:'＋ 加一步',delStep:'删除此步',slow:'慢',normal:'正常',fast:'快',playB:'▶ 播放',stopB:'■ 停止',
  rT:'队名和名单',rH:'每行一人：号码 空格 名字',cancel:'取消',saveB:'保存',
@@ -208,7 +211,7 @@ zh:{title:'篮球战术板',us:'我方',teamL:'队名（可不填）',plays:'战
  needSteps:'先画线，或点「加一步」，再播放',noFs:'这个浏览器不支持全屏',roster5:'名单至少要 5 个人，号码不能重复',
  cImp:'导入会替换现在的全部战术和名单，确定？',imported:n=>'已导入 '+n+' 个战术',badFile:'这个文件不是战术板备份',bak:'战术板备份_'},
 en:{title:'Basketball Play Board',us:'Our team',teamL:'Team name (optional)',plays:'Plays',newP:'＋ New',rosterH:'Roster (tap two to swap)',edit:'Edit',exp:'Export',imp:'Import',
- move:'Move',cut:'Cut →',pass:'Pass ⇢',dribble:'Dribble ∿',screen:'Screen ⊣',erase:'Erase',undo:'Undo',clear:'Clear lines',reset:'Reset',
+ move:'Move',cut:'Cut →',pass:'Pass ⇢',dribble:'Dribble ∿',screen:'Screen ⊣',pen:'Pen ✎',erase:'Erase',undo:'Undo',clear:'Clear lines',reset:'Reset',
  half:'Half',full:'Full',rot:'Rotate ⟳',atkL:'← Attack left',atkR:'Attack right →',off:'Offense',def:'Defense',opp:'Opponents',fs:'Fullscreen',lang:'中文',
  addStep:'＋ Add step',delStep:'Delete step',slow:'Slow',normal:'Normal',fast:'Fast',playB:'▶ Play',stopB:'■ Stop',
  rT:'Team and roster',rH:'One player per line: number, space, name',cancel:'Cancel',saveB:'Save',
@@ -217,7 +220,7 @@ en:{title:'Basketball Play Board',us:'Our team',teamL:'Team name (optional)',pla
  needSteps:'Draw a line or tap "Add step" first, then play.',noFs:'This browser does not support fullscreen',roster5:'The roster needs at least 5 players with unique numbers',
  cImp:'Importing replaces all current plays and the roster. Continue?',imported:n=>'Imported '+n+' plays',badFile:'This file is not a play board backup',bak:'playboard_backup_'}
 };
-const strip=x=>x.replace(/[→⇢∿⊣⟳←＋▶■]/g,'').trim();
+const strip=x=>x.replace(/[→⇢∿⊣⟳←＋▶■✎]/g,'').trim();
 function t(k){ // 文字提示用；both 模式下中英文并列
   if(S.lang!=='both')return TX[S.lang][k];
   const a=TX.zh[k],b=TX.en[k];
@@ -230,7 +233,7 @@ function setTxt(e,k){ // 界面元素用；both 模式下中文在上、英文�
   e.textContent=TX.zh[k];const m=document.createElement('small');m.className='en';m.textContent=strip(TX.en[k]);e.appendChild(m);
 }
 const UI={'#ttl':'title','#hPlays':'plays','#newPlay':'newP','#hRoster':'rosterH','#editRoster':'edit','#exp':'exp','#imp':'imp',
- '[data-tool=move]':'move','[data-tool=cut]':'cut','[data-tool=pass]':'pass','[data-tool=dribble]':'dribble','[data-tool=screen]':'screen','[data-tool=erase]':'erase',
+ '[data-tool=move]':'move','[data-tool=cut]':'cut','[data-tool=pass]':'pass','[data-tool=dribble]':'dribble','[data-tool=screen]':'screen','[data-tool=pen]':'pen','[data-tool=erase]':'erase',
  '#undo':'undo','#clearLines':'clear','#reset':'reset','[data-mode=half]':'half','[data-mode=full]':'full','#rot':'rot','[data-atk=left]':'atkL','[data-atk=right]':'atkR',
  '[data-od="1"]':'off','[data-od="0"]':'def','#defLbl':'opp','#fs':'fs','#addStep':'addStep','#delStep':'delStep',
  '#speed option:nth-child(1)':'slow','#speed option:nth-child(2)':'normal','#speed option:nth-child(3)':'fast','#libBtn':'lib','#libT':'libT','#libI':'libI','#libH':'libH','#libClose':'close','#noteBtn':'note','#rT':'rT','#teamL':'teamL','#rH':'rH','#rosterCancel':'cancel','#rosterOk':'saveB'};
@@ -363,6 +366,8 @@ function lineShape(ln,k){
   const dn=dense(ln),n=dn.length,end=dn[n-1],back=dn[Math.max(0,n-7)];
   let ux=end[0]-back[0],uy=end[1]-back[1];const ul=Math.hypot(ux,uy)||1;ux/=ul;uy/=ul;
   const nx=-uy,ny=ux;let body=dn;
+  if(ln.t==='pen'){ // 自由画笔：不带箭头；首尾接近时自动闭合成一块半透明区域
+    const closed=n>24&&dist(dn[0],end)<3,d=toD(dn)+(closed?'Z':'');return {hit:d,d,head:null,cls:closed?' area':''};}
   if(ln.t==='dribble'){
     const L=(n-1)*STEP;
     body=dn.map((p,i)=>{const s=i*STEP;let amp=0.55*k*Math.sin(s*2*Math.PI/(2.2*k));
@@ -379,7 +384,7 @@ function lineShape(ln,k){
 function drawLine(ln,parent,i){
   const sh=lineShape(ln,Kof(play().mode)),g=el('g',{class:'ln','data-i':i},parent);
   el('path',{class:'hit',d:sh.hit},g);
-  el('path',{class:'body '+ln.t,d:sh.d},g);
+  el('path',{class:'body '+ln.t+(sh.cls||''),d:sh.d},g);
   if(sh.head)el('polygon',{class:'head',points:sh.head},g);
 }
 function renderLines(){gL.textContent='';frame().lines.forEach((ln,i)=>drawLine(ln,gL,i));}
@@ -442,8 +447,8 @@ function gotoStep(i){if(anim)stopAnim();passSel=null;const n=play().frames.lengt
 function visibleIds(){const p=play(),ids=[];for(let i=0;i<p.n;i++)ids.push('o'+i);if(p.showDef)for(let i=0;i<p.n;i++)ids.push('d'+i);return ids;}
 function nearest(ids,pos,pt,max){let best=null,bd=max;for(const id of ids){const d=dist(pos[id],pt);if(d<bd){bd=d;best=id;}}return best;}
 function nextFrom(cur){ // 按这一步画的线，算出人和球的下一个位置
-  const p=play(),nf={pos:clone(cur.pos),holder:cur.holder,lines:[]},ids=visibleIds(),used={};
-  for(const ln of cur.lines){if(ln.t==='pass')continue;
+  const p=play(),nf={pos:clone(cur.pos),holder:cur.holder,lines:clone(cur.lines.filter(l=>l.t==='pen'))},ids=visibleIds(),used={};
+  for(const ln of cur.lines){if(ln.t==='pass'||ln.t==='pen')continue;
     const id=nearest(ids.filter(i=>!used[i]),cur.pos,ln.pts[0],2.8);
     if(id){used[id]=1;nf.pos[id]=ln.pts[ln.pts.length-1].slice();}}
   attachBall(nf,p.mode);
@@ -483,7 +488,7 @@ const lerpFn=(p0,p1)=>u=>[p0[0]+(p1[0]-p0[0])*u,p0[1]+(p1[1]-p0[1])*u];
 function movers(a,b){
   const fns={};
   for(const id in a.pos){if(id==='ball')continue;const p0=a.pos[id],p1=b.pos[id];let best=null,bd=1e9;
-    if(dist(p0,p1)>0.3)for(const ln of a.lines){if(ln.t==='pass'||ln.pts.length<2)continue;const d0=dist(ln.pts[0],p0),d1=dist(ln.pts[ln.pts.length-1],p1);if(d0<2.8&&d1<2.8&&d0+d1<bd){bd=d0+d1;best=ln;}}
+    if(dist(p0,p1)>0.3)for(const ln of a.lines){if(ln.t==='pass'||ln.t==='pen'||ln.pts.length<2)continue;const d0=dist(ln.pts[0],p0),d1=dist(ln.pts[ln.pts.length-1],p1);if(d0<2.8&&d1<2.8&&d0+d1<bd){bd=d0+d1;best=ln;}}
     fns[id]=best?pathFn(best,p0,p1):lerpFn(p0,p1);}
   const b0=a.pos.ball,b1=b.pos.ball;
   if(a.holder&&a.holder===b.holder){const h=fns[a.holder],o=[b0[0]-a.pos[a.holder][0],b0[1]-a.pos[a.holder][1]];fns.ball=u=>{const q=h(u);return [q[0]+o[0],q[1]+o[1]];};}
@@ -734,7 +739,7 @@ document.addEventListener('keydown',e=>{
   const tg=e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||$('#rosterDlg').open||$('#libDlg').open)return;
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return;}
   if(e.metaKey||e.ctrlKey||e.altKey)return;
-  const k=e.key.toLowerCase(),map={v:'move','1':'cut','2':'pass','3':'dribble','4':'screen',e:'erase'};
+  const k=e.key.toLowerCase(),map={v:'move','1':'cut','2':'pass','3':'dribble','4':'screen','5':'pen',e:'erase'};
   if(k===' '){e.preventDefault();anim?stopAnim():startAnim();}
   else if(k==='arrowleft')gotoStep(fi-1);
   else if(k==='arrowright')gotoStep(fi+1);

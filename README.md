@@ -14,6 +14,7 @@ A free, open-source basketball play board for coaches and parents teaching kids.
 |---|---|
 | 拖动我方 5 人、对方 5 人和球，球靠近谁就跟着谁 | Drag 5 players, 5 opponents and the ball. The ball sticks to the nearest player |
 | 画跑位、传球、运球、掩护四种线 | Draw cut, pass, dribble and screen lines |
+| 自由画笔：随手标注，画一个圈会自动变成半透明区域 | Free pen for annotations. Draw a loop and it becomes a shaded zone |
 | 分步保存，点「加一步」后人和球自动走到线的终点 | Build a play step by step. "Add step" moves players and the ball to the end of their lines |
 | 内置经典战术库：挡拆顺下、挡拆外弹、传切、反跑、牛角、三角进攻、手递手、弱侧掩护、UCLA 切，每一步都有中英文说明 | Built-in classic plays: pick and roll, pick and pop, give and go, backdoor cut, Horns, Triangle, dribble handoff, screen away, UCLA cut, each step with a note in Chinese and English |
 | 传球可以先点传球人、再点接球人；画完线直接点播放就能预览 | Pass by tapping the passer and then the receiver. Press Play right after drawing to preview |
@@ -36,7 +37,7 @@ A free, open-source basketball play board for coaches and parents teaching kids.
 3. 拖动棋子摆好站位，选一种线画出跑动，点「加一步」，重复几次，最后点「播放」。
    Drag the pieces into position, pick a line tool and draw the movement, tap "Add step", repeat, then tap "Play".
 
-快捷键 · Shortcuts: `V` 移动 Move, `1` 跑位 Cut, `2` 传球 Pass, `3` 运球 Dribble, `4` 掩护 Screen, `E` 擦线 Erase, `Space` 播放 Play, `←` `→` 切换步骤 Steps, `Cmd/Ctrl + Z` 撤销 Undo.
+快捷键 · Shortcuts: `V` 移动 Move, `1` 跑位 Cut, `2` 传球 Pass, `3` 运球 Dribble, `4` 掩护 Screen, `5` 画笔 Pen, `E` 擦线 Erase, `Space` 播放 Play, `←` `→` 切换步骤 Steps, `Cmd/Ctrl + Z` 撤销 Undo.
 
 ## 离线使用 · Offline use
 
