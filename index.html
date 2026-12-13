@@ -357,8 +357,8 @@ const dense=ln=>resample(chaikin(ln.pts,2),STEP);
 const toD=a=>'M'+a.map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join('L');
 function rdp(pts,eps){
   if(pts.length<3)return pts;
-  const a=pts[0],b=pts[pts.length-1],L=dist(a,b)||1e-9;let md=0,mi=0;
-  for(let i=1;i<pts.length-1;i++){const p=pts[i],d=Math.abs((b[0]-a[0])*(a[1]-p[1])-(a[0]-p[0])*(b[1]-a[1]))/L;if(d>md){md=d;mi=i;}}
+  const a=pts[0],b=pts[pts.length-1],L=dist(a,b);let md=0,mi=0;
+  for(let i=1;i<pts.length-1;i++){const p=pts[i],d=L<1e-6?dist(p,a):Math.abs((b[0]-a[0])*(a[1]-p[1])-(a[0]-p[0])*(b[1]-a[1]))/L;if(d>md){md=d;mi=i;}} // 首尾重合（画圈）时按到起点的距离算
   if(md<=eps)return [a,b];
   return rdp(pts.slice(0,mi+1),eps).slice(0,-1).concat(rdp(pts.slice(mi),eps));
 }
