@@ -15,6 +15,9 @@ A free, open-source basketball play board for coaches and parents teaching kids.
 | 拖动我方 5 人、对方 5 人和球，球靠近谁就跟着谁 | Drag 5 players, 5 opponents and the ball. The ball sticks to the nearest player |
 | 画跑位、传球、运球、掩护四种线 | Draw cut, pass, dribble and screen lines |
 | 分步保存，点「加一步」后人和球自动走到线的终点 | Build a play step by step. "Add step" moves players and the ball to the end of their lines |
+| 内置经典战术库：挡拆顺下、挡拆外弹、传切、反跑、牛角、三角进攻、手递手、弱侧掩护、UCLA 切，每一步都有中英文说明 | Built-in classic plays: pick and roll, pick and pop, give and go, backdoor cut, Horns, Triangle, dribble handoff, screen away, UCLA cut, each step with a note in Chinese and English |
+| 传球可以先点传球人、再点接球人；画完线直接点播放就能预览 | Pass by tapping the passer and then the receiver. Press Play right after drawing to preview |
+| 人数可选 1v1 到 5v5；每一步可以加自己的说明文字 | Choose 1v1 up to 5v5. Add your own note to any step |
 | 一键播放动画，可调速度 | Play the steps back as an animation, with speed control |
 | 半场和全场切换；半场可旋转，方便和比赛录像的方向对应 | Half court and full court. The half court rotates to match the angle of your game video |
 | 全场可选攻左篮或右篮，可切换进攻和防守 | On the full court, choose which basket you attack and switch between offense and defense |
