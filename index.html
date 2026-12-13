@@ -136,7 +136,7 @@ body.playing #bar,body.playing #side{opacity:.5;pointer-events:none}
       </div>
       <label class="chk"><input type="checkbox" id="showDef"><span id="defLbl"></span></label>
       <span class="sp"></span>
-      <button id="lang"></button>
+      <div class="grp" id="lang"><button data-lang="zh">中文</button><button data-lang="en">English</button><button data-lang="both">中英 Both</button></div>
       <button id="fs"></button>
     </div>
     <div id="stage">
@@ -219,7 +219,7 @@ const UI={'#ttl':'title','#hPlays':'plays','#newPlay':'newP','#hRoster':'rosterH
  '#undo':'undo','#clearLines':'clear','#reset':'reset','[data-mode=half]':'half','[data-mode=full]':'full','#rot':'rot','[data-atk=left]':'atkL','[data-atk=right]':'atkR',
  '[data-od="1"]':'off','[data-od="0"]':'def','#defLbl':'opp','#fs':'fs','#addStep':'addStep','#delStep':'delStep',
  '#speed option:nth-child(1)':'slow','#speed option:nth-child(2)':'normal','#speed option:nth-child(3)':'fast','#rT':'rT','#teamL':'teamL','#rH':'rH','#rosterCancel':'cancel','#rosterOk':'saveB'};
-function applyLang(){for(const s in UI)setTxt($(s),UI[s]);$('#lang').textContent={both:'中文',zh:'EN',en:'中英 Both'}[S.lang];document.documentElement.lang=S.lang==='en'?'en':'zh-CN';const tm=S.team?S.team+' ':'';if(tm)$('#ttl').insertBefore(document.createTextNode(tm),$('#ttl').firstChild);document.title=tm+(S.lang==='both'?'篮球战术板 Basketball Play Board':TX[S.lang].title);}
+function applyLang(){for(const s in UI)setTxt($(s),UI[s]);document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===S.lang));document.documentElement.lang=S.lang==='en'?'en':'zh-CN';const tm=S.team?S.team+' ':'';if(tm)$('#ttl').insertBefore(document.createTextNode(tm),$('#ttl').firstChild);document.title=tm+(S.lang==='both'?'篮球战术板 Basketball Play Board':TX[S.lang].title);}
 
 /* ---------- 数据 ---------- */
 const Rof=mode=>mode==='half'?1.6:2.0;
@@ -583,7 +583,7 @@ $('#prev').onclick=()=>gotoStep(fi-1);
 $('#next').onclick=()=>gotoStep(fi+1);
 $('#playBtn').onclick=()=>anim?stopAnim():startAnim();
 $('#toggleSide').onclick=()=>$('#app').classList.toggle('noside');
-$('#lang').onclick=()=>{S.lang={both:'zh',zh:'en',en:'both'}[S.lang];save();renderAll();};
+document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>{S.lang=b.dataset.lang;save();renderAll();});
 $('#fs').onclick=()=>{const d=document,r=d.documentElement;
   if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);
   else if(r.requestFullscreen)r.requestFullscreen();else if(r.webkitRequestFullscreen)r.webkitRequestFullscreen();else toast(t('noFs'));};
