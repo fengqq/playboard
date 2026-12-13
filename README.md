@@ -6,6 +6,8 @@ A free, open-source basketball play board for coaches and parents teaching kids.
 
 **在线使用 · Use it online:** https://fengqq.github.io/playboard/
 
+![篮球战术板截图 Basketball Play Board screenshot](screenshot.png)
+
 ## 功能 · Features
 
 | 中文 | English |
@@ -17,6 +19,7 @@ A free, open-source basketball play board for coaches and parents teaching kids.
 | 半场和全场切换；半场可旋转，方便和比赛录像的方向对应 | Half court and full court. The half court rotates to match the angle of your game video |
 | 全场可选攻左篮或右篮，可切换进攻和防守 | On the full court, choose which basket you attack and switch between offense and defense |
 | 名单可编辑，点两个人即可换人；点对方棋子可改号码 | Editable roster, tap two players to substitute. Tap an opponent to change the jersey number |
+| 可填写自己的队名，显示在标题和场地上方 | Set your own team name, shown in the title and above the court |
 | 保存多个战术，可导出和导入备份 | Save many plays, export and import backups |
 | 中英文对照界面，也可只显示一种语言 | Bilingual interface (Chinese and English), or either language alone |
 | 支持鼠标和触屏，打开一次后可离线使用 | Works with mouse and touch, and offline after the first visit |
@@ -25,8 +28,8 @@ A free, open-source basketball play board for coaches and parents teaching kids.
 
 1. 打开上面的链接。在 iPad 或手机上可以用浏览器的「添加到主屏幕」，之后像 App 一样打开。
    Open the link above. On an iPad or phone, use "Add to Home Screen" in the browser to open it like an app.
-2. 点左下角「编辑」填入自己的球员，每行一人：号码、空格、名字。
-   Tap "Edit" at the bottom left and enter your players, one per line: number, space, name.
+2. 点左下角「编辑」填入队名和自己的球员，每行一人：号码、空格、名字。
+   Tap "Edit" at the bottom left and enter your team name and players, one per line: number, space, name.
 3. 拖动棋子摆好站位，选一种线画出跑动，点「加一步」，重复几次，最后点「播放」。
    Drag the pieces into position, pick a line tool and draw the movement, tap "Add step", repeat, then tap "Play".
 

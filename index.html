@@ -4,8 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="robots" content="noindex,nofollow">
-<title>Buckeyes 战术板 Play Board</title>
+<meta name="description" content="免费开源的电子篮球战术板：拖动球员和球，画跑位、传球、运球、掩护，分步播放动画，方便教练和家长给孩子讲战术。Free, open-source basketball play board: drag players, draw cuts, passes, dribbles and screens, and animate plays step by step. Built for coaching kids. No install, works offline.">
+<meta name="keywords" content="篮球战术板, 电子战术板, 篮球教练, 青少年篮球, basketball play board, basketball whiteboard, tactics board, playbook, coaching, youth basketball">
+<link rel="canonical" href="https://fengqq.github.io/playboard/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="篮球战术板 Basketball Play Board">
+<meta property="og:description" content="免费开源的电子篮球战术板：拖动球员和球，画跑位、传球、运球、掩护，分步播放动画，方便教练和家长给孩子讲战术。Free, open-source basketball play board: drag players, draw cuts, passes, dribbles and screens, and animate plays step by step. Built for coaching kids. No install, works offline.">
+<meta property="og:url" content="https://fengqq.github.io/playboard/">
+<meta property="og:image" content="https://fengqq.github.io/playboard/screenshot.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>篮球战术板 Basketball Play Board</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;background:#f4f5f7;color:#1c1e21;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -154,13 +162,16 @@ body.playing #bar,body.playing #side{opacity:.5;pointer-events:none}
 <div id="toast"></div>
 <dialog id="rosterDlg">
   <b id="rT"></b>
-  <div id="rH" style="font-size:12px;color:#667;margin-top:4px"></div>
+  <div id="teamL" style="font-size:12px;color:#667;margin-top:8px"></div>
+  <input id="teamInp" maxlength="24" autocomplete="off" style="width:100%;font-size:14px;padding:6px 8px;margin-top:4px;border:1px solid #c9cdd4;border-radius:8px;-webkit-user-select:text;user-select:text">
+  <div id="rH" style="font-size:12px;color:#667;margin-top:10px"></div>
   <textarea id="rosterTxt" spellcheck="false"></textarea>
   <div class="row"><button id="rosterCancel"></button><button id="rosterOk" class="primary"></button></div>
 </dialog>
 <script>
 'use strict';
 const KEY='bball-board-v1';
+const DEF_TEAM='';
 const DEF_ROSTER=['7','9','77','16','23','66','18','19','67','95'].map(n=>({n,name:''}));
 const NS='http://www.w3.org/2000/svg';
 const $=s=>document.querySelector(s);
@@ -172,21 +183,21 @@ const svg=$('#svg'),gV=$('#gV'),gC=$('#gC'),gL=$('#gL'),gT=$('#gT'),gP=$('#gP'),
 
 /* ---------- 中英文 / i18n ---------- */
 const TX={
-zh:{title:'Buckeyes 战术板',plays:'战术',newP:'＋ 新建',rosterH:'名单（先后点两人换人）',edit:'编辑',exp:'导出备份',imp:'导入',
+zh:{title:'篮球战术板',us:'我方',teamL:'队名（可不填）',plays:'战术',newP:'＋ 新建',rosterH:'名单（先后点两人换人）',edit:'编辑',exp:'导出备份',imp:'导入',
  move:'移动',cut:'跑位 →',pass:'传球 ⇢',dribble:'运球 ∿',screen:'掩护 ⊣',erase:'擦线',undo:'撤销',clear:'清线',reset:'复位',
  half:'半场',full:'全场',rot:'旋转 ⟳',atkL:'← 攻左篮',atkR:'攻右篮 →',off:'进攻',def:'防守',opp:'对方',fs:'全屏',lang:'EN',
  addStep:'＋ 加一步',delStep:'删除此步',slow:'慢',normal:'正常',fast:'快',playB:'▶ 播放',stopB:'■ 停止',
- rT:'编辑名单',rH:'每行一人：号码 空格 名字',cancel:'取消',saveB:'保存',
- indOff:'Buckeyes 进攻',indDef:'Buckeyes 防守',playN:'战术',copy:' 副本',rename:'改名',dup:'复制',del:'删除',
+ rT:'队名和名单',rH:'每行一人：号码 空格 名字',cancel:'取消',saveB:'保存',
+ indOff:'进攻',indDef:'防守',playN:'战术',copy:' 副本',rename:'改名',dup:'复制',del:'删除',
  pName:'战术名称',pOpp:'对方这名球员的球衣号码',pNew:'新战术的名称',cDel:n=>'删除「'+n+'」？',noUndo:'没有可撤销的操作',oneStep:'只剩一步，不能删除',
  needSteps:'先点「加一步」，至少两步才能播放',noFs:'这个浏览器不支持全屏',roster5:'名单至少要 5 个人，号码不能重复',
  cImp:'导入会替换现在的全部战术和名单，确定？',imported:n=>'已导入 '+n+' 个战术',badFile:'这个文件不是战术板备份',bak:'战术板备份_'},
-en:{title:'Buckeyes Play Board',plays:'Plays',newP:'＋ New',rosterH:'Roster (tap two to swap)',edit:'Edit',exp:'Export',imp:'Import',
+en:{title:'Basketball Play Board',us:'Our team',teamL:'Team name (optional)',plays:'Plays',newP:'＋ New',rosterH:'Roster (tap two to swap)',edit:'Edit',exp:'Export',imp:'Import',
  move:'Move',cut:'Cut →',pass:'Pass ⇢',dribble:'Dribble ∿',screen:'Screen ⊣',erase:'Erase',undo:'Undo',clear:'Clear lines',reset:'Reset',
  half:'Half',full:'Full',rot:'Rotate ⟳',atkL:'← Attack left',atkR:'Attack right →',off:'Offense',def:'Defense',opp:'Opponents',fs:'Fullscreen',lang:'中文',
  addStep:'＋ Add step',delStep:'Delete step',slow:'Slow',normal:'Normal',fast:'Fast',playB:'▶ Play',stopB:'■ Stop',
- rT:'Edit roster',rH:'One player per line: number, space, name',cancel:'Cancel',saveB:'Save',
- indOff:'Buckeyes on offense',indDef:'Buckeyes on defense',playN:'Play',copy:' copy',rename:'Rename',dup:'Duplicate',del:'Delete',
+ rT:'Team and roster',rH:'One player per line: number, space, name',cancel:'Cancel',saveB:'Save',
+ indOff:'on offense',indDef:'on defense',playN:'Play',copy:' copy',rename:'Rename',dup:'Duplicate',del:'Delete',
  pName:'Play name',pOpp:'Jersey number for this opponent',pNew:'Name of the new play',cDel:n=>'Delete "'+n+'"?',noUndo:'Nothing to undo',oneStep:'Only one step left',
  needSteps:'Tap "Add step" first. A play needs at least two steps.',noFs:'This browser does not support fullscreen',roster5:'The roster needs at least 5 players with unique numbers',
  cImp:'Importing replaces all current plays and the roster. Continue?',imported:n=>'Imported '+n+' plays',badFile:'This file is not a play board backup',bak:'playboard_backup_'}
@@ -207,8 +218,8 @@ const UI={'#ttl':'title','#hPlays':'plays','#newPlay':'newP','#hRoster':'rosterH
  '[data-tool=move]':'move','[data-tool=cut]':'cut','[data-tool=pass]':'pass','[data-tool=dribble]':'dribble','[data-tool=screen]':'screen','[data-tool=erase]':'erase',
  '#undo':'undo','#clearLines':'clear','#reset':'reset','[data-mode=half]':'half','[data-mode=full]':'full','#rot':'rot','[data-atk=left]':'atkL','[data-atk=right]':'atkR',
  '[data-od="1"]':'off','[data-od="0"]':'def','#defLbl':'opp','#fs':'fs','#addStep':'addStep','#delStep':'delStep',
- '#speed option:nth-child(1)':'slow','#speed option:nth-child(2)':'normal','#speed option:nth-child(3)':'fast','#rT':'rT','#rH':'rH','#rosterCancel':'cancel','#rosterOk':'saveB'};
-function applyLang(){for(const s in UI)setTxt($(s),UI[s]);$('#lang').textContent={both:'中文',zh:'EN',en:'中英 Both'}[S.lang];document.documentElement.lang=S.lang==='en'?'en':'zh-CN';document.title=S.lang==='both'?'Buckeyes 战术板 Play Board':TX[S.lang].title;}
+ '#speed option:nth-child(1)':'slow','#speed option:nth-child(2)':'normal','#speed option:nth-child(3)':'fast','#rT':'rT','#teamL':'teamL','#rH':'rH','#rosterCancel':'cancel','#rosterOk':'saveB'};
+function applyLang(){for(const s in UI)setTxt($(s),UI[s]);$('#lang').textContent={both:'中文',zh:'EN',en:'中英 Both'}[S.lang];document.documentElement.lang=S.lang==='en'?'en':'zh-CN';const tm=S.team?S.team+' ':'';if(tm)$('#ttl').insertBefore(document.createTextNode(tm),$('#ttl').firstChild);document.title=tm+(S.lang==='both'?'篮球战术板 Basketball Play Board':TX[S.lang].title);}
 
 /* ---------- 数据 ---------- */
 const Rof=mode=>mode==='half'?1.6:2.0;
@@ -240,6 +251,7 @@ function newPlayObj(name,roster,base){
   p.frames=[defaultFrame(p)];return p;
 }
 function norm(s){
+  if(typeof s.team!=='string')s.team=DEF_TEAM;
   if(s.v!==2||!['both','zh','en'].includes(s.lang)){s.lang='both';s.v=2;}
   s.plays.forEach(p=>{if(![0,90,180,270].includes(p.rot))p.rot=0;if(p.atk!=='right')p.atk='left';if(p.off!==false)p.off=true;if(p.mode!=='full')p.mode='half';if(!Array.isArray(p.oppNums)||p.oppNums.length!==5)p.oppNums=['1','2','3','4','5'];});
   return s;
@@ -247,7 +259,7 @@ function norm(s){
 function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.plays&&s.plays.length&&s.roster)return norm(s);}catch(e){}
   const roster=clone(DEF_ROSTER),p=newPlayObj('战术 1',roster);
-  return {v:2,lang:'both',roster,plays:[p],cur:p.id};
+  return {v:2,lang:'both',team:DEF_TEAM,roster,plays:[p],cur:p.id};
 }
 let S=load(),fi=0,tool='move',sel=null,undoStack=[];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -275,7 +287,7 @@ const ROT={0:'',90:'matrix(0 1 -1 0 42 0)',180:'matrix(-1 0 0 -1 50 42)',270:'ma
 const viewRot=()=>{const p=play();return p.mode==='half'?p.rot:0;};
 function renderCourt(){
   gC.textContent='';gI.textContent='';
-  const p=play();const ik=p.off?'indOff':'indDef';let W,H,top,fs,label=S.lang==='both'?TX.zh[ik]+' · '+TX.en[p.off?'off':'def']:TX[S.lang][ik];
+  const p=play();const ik=p.off?'indOff':'indDef';let W,H,top,fs,label=(S.team||TX[S.lang==='en'?'en':'zh'].us)+' '+(S.lang==='both'?TX.zh[ik]+' · '+TX.en[p.off?'off':'def']:TX[S.lang][ik]);
   if(p.mode==='half'){
     const r=p.rot;W=r%180?42:50;H=r%180?50:42;top=4.4;fs=1.9;
     if(ROT[r])gV.setAttribute('transform',ROT[r]);else gV.removeAttribute('transform');
@@ -576,13 +588,13 @@ $('#fs').onclick=()=>{const d=document,r=d.documentElement;
   if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);
   else if(r.requestFullscreen)r.requestFullscreen();else if(r.webkitRequestFullscreen)r.webkitRequestFullscreen();else toast(t('noFs'));};
 $('#newPlay').onclick=()=>{const n=prompt(t('pNew'),t('playN')+' '+(S.plays.length+1));if(!n||!n.trim())return;const p=newPlayObj(n.trim(),S.roster,play());S.plays.push(p);S.cur=p.id;fi=0;sel=null;undoStack=[];save();renderAll();};
-$('#editRoster').onclick=()=>{$('#rosterTxt').value=S.roster.map(r=>r.n+' '+r.name).join('\n');$('#rosterDlg').showModal();};
+$('#editRoster').onclick=()=>{$('#teamInp').value=S.team;$('#rosterTxt').value=S.roster.map(r=>r.n+' '+r.name).join('\n');$('#rosterDlg').showModal();};
 $('#rosterCancel').onclick=()=>$('#rosterDlg').close();
 $('#rosterOk').onclick=()=>{
   const rows=$('#rosterTxt').value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(\S+)\s*(.*)$/);return {n:m[1],name:m[2]};});
   const seen={},roster=rows.filter(r=>!seen[r.n]&&(seen[r.n]=1));
   if(roster.length<5){toast(t('roster5'));return;}
-  S.roster=roster;
+  S.roster=roster;S.team=$('#teamInp').value.trim();
   S.plays.forEach(p=>{p.lineup=p.lineup.map(n=>roster.some(r=>r.n===n)?n:null);p.lineup=p.lineup.map((n,i,a)=>n||(a[i]=roster.find(r=>!a.includes(r.n)).n));});
   sel=null;save();$('#rosterDlg').close();renderAll();
 };
