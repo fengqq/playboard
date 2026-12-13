@@ -179,6 +179,7 @@ body.playing #bar,body.playing #side{opacity:.5;pointer-events:none}
 <dialog id="libDlg">
   <b id="libT"></b>
   <div id="libH" style="font-size:12px;color:#667;margin-top:4px"></div>
+  <div style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px"><span id="libI"></span><select id="libInit" style="flex:1"></select></div>
   <div id="libList"></div>
   <div class="row"><button id="libClose"></button></div>
 </dialog>
@@ -203,7 +204,7 @@ zh:{title:'篮球战术板',us:'我方',teamL:'队名（可不填）',plays:'战
  addStep:'＋ 加一步',delStep:'删除此步',slow:'慢',normal:'正常',fast:'快',playB:'▶ 播放',stopB:'■ 停止',
  rT:'队名和名单',rH:'每行一人：号码 空格 名字',cancel:'取消',saveB:'保存',
  indOff:'进攻',indDef:'防守',playN:'战术',copy:' 副本',rename:'改名',dup:'复制',del:'删除',
- pName:'战术名称',lib:'经典战术库',libT:'经典战术',libH:'点一个，加入「我的战术」后按播放。都是简化的教学版。',note:'说明',pNote:'这一步的说明文字（留空则删除）',close:'关闭',pOpp:'对方这名球员的球衣号码',pNew:'新战术的名称',cDel:n=>'删除「'+n+'」？',noUndo:'没有可撤销的操作',oneStep:'只剩一步，不能删除',
+ pName:'战术名称',lib:'经典战术库',libI:'发起人（持球人）',libT:'经典战术',libH:'点一个，加入「我的战术」后按播放。都是简化的教学版。',note:'说明',pNote:'这一步的说明文字（留空则删除）',close:'关闭',pOpp:'对方这名球员的球衣号码',pNew:'新战术的名称',cDel:n=>'删除「'+n+'」？',noUndo:'没有可撤销的操作',oneStep:'只剩一步，不能删除',
  needSteps:'先画线，或点「加一步」，再播放',noFs:'这个浏览器不支持全屏',roster5:'名单至少要 5 个人，号码不能重复',
  cImp:'导入会替换现在的全部战术和名单，确定？',imported:n=>'已导入 '+n+' 个战术',badFile:'这个文件不是战术板备份',bak:'战术板备份_'},
 en:{title:'Basketball Play Board',us:'Our team',teamL:'Team name (optional)',plays:'Plays',newP:'＋ New',rosterH:'Roster (tap two to swap)',edit:'Edit',exp:'Export',imp:'Import',
@@ -212,7 +213,7 @@ en:{title:'Basketball Play Board',us:'Our team',teamL:'Team name (optional)',pla
  addStep:'＋ Add step',delStep:'Delete step',slow:'Slow',normal:'Normal',fast:'Fast',playB:'▶ Play',stopB:'■ Stop',
  rT:'Team and roster',rH:'One player per line: number, space, name',cancel:'Cancel',saveB:'Save',
  indOff:'on offense',indDef:'on defense',playN:'Play',copy:' copy',rename:'Rename',dup:'Duplicate',del:'Delete',
- pName:'Play name',lib:'Classic plays',libT:'Classic plays',libH:'Tap one to add it to your plays, then press Play. These are simplified teaching versions.',note:'Note',pNote:'Note for this step (leave empty to remove)',close:'Close',pOpp:'Jersey number for this opponent',pNew:'Name of the new play',cDel:n=>'Delete "'+n+'"?',noUndo:'Nothing to undo',oneStep:'Only one step left',
+ pName:'Play name',lib:'Classic plays',libI:'Initiator (ball handler)',libT:'Classic plays',libH:'Tap one to add it to your plays, then press Play. These are simplified teaching versions.',note:'Note',pNote:'Note for this step (leave empty to remove)',close:'Close',pOpp:'Jersey number for this opponent',pNew:'Name of the new play',cDel:n=>'Delete "'+n+'"?',noUndo:'Nothing to undo',oneStep:'Only one step left',
  needSteps:'Draw a line or tap "Add step" first, then play.',noFs:'This browser does not support fullscreen',roster5:'The roster needs at least 5 players with unique numbers',
  cImp:'Importing replaces all current plays and the roster. Continue?',imported:n=>'Imported '+n+' plays',badFile:'This file is not a play board backup',bak:'playboard_backup_'}
 };
@@ -232,7 +233,7 @@ const UI={'#ttl':'title','#hPlays':'plays','#newPlay':'newP','#hRoster':'rosterH
  '[data-tool=move]':'move','[data-tool=cut]':'cut','[data-tool=pass]':'pass','[data-tool=dribble]':'dribble','[data-tool=screen]':'screen','[data-tool=erase]':'erase',
  '#undo':'undo','#clearLines':'clear','#reset':'reset','[data-mode=half]':'half','[data-mode=full]':'full','#rot':'rot','[data-atk=left]':'atkL','[data-atk=right]':'atkR',
  '[data-od="1"]':'off','[data-od="0"]':'def','#defLbl':'opp','#fs':'fs','#addStep':'addStep','#delStep':'delStep',
- '#speed option:nth-child(1)':'slow','#speed option:nth-child(2)':'normal','#speed option:nth-child(3)':'fast','#libBtn':'lib','#libT':'libT','#libH':'libH','#libClose':'close','#noteBtn':'note','#rT':'rT','#teamL':'teamL','#rH':'rH','#rosterCancel':'cancel','#rosterOk':'saveB'};
+ '#speed option:nth-child(1)':'slow','#speed option:nth-child(2)':'normal','#speed option:nth-child(3)':'fast','#libBtn':'lib','#libT':'libT','#libI':'libI','#libH':'libH','#libClose':'close','#noteBtn':'note','#rT':'rT','#teamL':'teamL','#rH':'rH','#rosterCancel':'cancel','#rosterOk':'saveB'};
 function applyLang(){for(const s in UI)setTxt($(s),UI[s]);document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===S.lang));document.documentElement.lang=S.lang==='en'?'en':'zh-CN';const tm=S.team?S.team+' ':'';if(tm)$('#ttl').insertBefore(document.createTextNode(tm),$('#ttl').firstChild);document.title=tm+(S.lang==='both'?'篮球战术板 Basketball Play Board':TX[S.lang].title);}
 
 /* ---------- 数据 ---------- */
@@ -680,11 +681,13 @@ function buildLib(tp){
   return frames;
 }
 $('#libBtn').onclick=()=>{
-  const box=$('#libList');box.textContent='';
+  const box=$('#libList'),si=$('#libInit');box.textContent='';si.textContent='';
+  play().lineup.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent='#'+n+' '+nameOf(n);si.appendChild(o);});
   LIB.forEach(tp=>{const b=document.createElement('button');b.textContent=S.lang==='en'?tp.en:tp.zh;
     if(S.lang==='both'){const m=document.createElement('small');m.className='en';m.textContent=tp.en;b.appendChild(m);}
     b.onclick=()=>{const c=play(),p=newPlayObj(S.lang==='en'?tp.en:S.lang==='zh'?tp.zh:tp.zh+' '+tp.en,S.roster,c);
       p.mode='half';p.n=5;p.off=true;p.showDef=false;p.frames=buildLib(tp);
+      const j=+si.value||0,x=p.lineup[0];p.lineup[0]=p.lineup[j];p.lineup[j]=x; // 选定的发起人放到 1 号位
       S.plays.push(p);S.cur=p.id;fi=0;sel=null;passSel=null;undoStack=[];save();$('#libDlg').close();renderAll();};
     box.appendChild(b);});
   $('#libDlg').showModal();
