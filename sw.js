@@ -1,5 +1,5 @@
 // Offline cache: network first, fall back to the cached copy when there is no connection.
-const C='playboard-v1';
+const C='playboard-v2';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./'])));self.skipWaiting();});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{

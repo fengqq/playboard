@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="免费开源的电子篮球战术板：拖动球员和球，画跑位、传球、运球、掩护，分步播放动画，内置挡拆、牛角、三角进攻等经典战术，方便教练和家长给孩子讲战术。Free, open-source basketball play board: drag players, draw cuts, passes, dribbles and screens, animate plays step by step, with built-in classics such as pick and roll, Horns and the Triangle. Built for coaching kids. No install, works offline.">
 <meta name="keywords" content="篮球战术板, 电子战术板, 篮球教练, 青少年篮球, 挡拆, 牛角战术, 三角进攻, basketball play board, basketball whiteboard, tactics board, playbook, coaching, youth basketball, pick and roll, horns, triangle offense">
@@ -13,11 +13,15 @@
 <meta property="og:url" content="https://fengqq.github.io/playboard/">
 <meta property="og:image" content="https://fengqq.github.io/playboard/screenshot.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1f3a6e">
 <title>篮球战术板 Basketball Play Board</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;background:#f4f5f7;color:#1c1e21;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#app{display:flex;height:100vh;height:100dvh}
+/* 添加到主屏幕后页面会伸到状态栏下面：用安全区留出位置，状态栏那一条显示深蓝色 */
+#app{display:flex;height:100vh;height:100dvh;background:#1f3a6e;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #side{width:216px;flex:none;background:#fff;border-right:1px solid #d9dce1;display:flex;flex-direction:column;overflow:hidden}
 #app.noside #side{display:none}
 #side h1{font-size:16px;margin:0;padding:12px 12px 8px}
