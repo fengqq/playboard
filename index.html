@@ -81,6 +81,8 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .ln .body.pen{stroke:#7b2cbf;stroke-width:.42}
 .ln .body.pen.area{fill:rgba(123,44,191,.18)}
 .ln .head{fill:#1b1b1b}
+.ln .body.slide{stroke:#c8102e;stroke-width:.24}
+.ln .head.slide{fill:#c8102e}
 .ln .hit{fill:none;stroke:transparent;stroke-width:2.6}
 svg.erase .ln .hit{pointer-events:stroke}
 svg.erase .pc{pointer-events:none}
@@ -380,7 +382,7 @@ function lineShape(ln,k){
       return [p[0]-ty/tl*amp,p[1]+tx/tl*amp];});
   }
   if(ln.t==='screen'){const h=1.5*k;return {hit:toD(dn),d:toD(body)+'M'+(end[0]+nx*h).toFixed(2)+' '+(end[1]+ny*h).toFixed(2)+'L'+(end[0]-nx*h).toFixed(2)+' '+(end[1]-ny*h).toFixed(2),head:null};}
-  const hl=1.7*k,hw=0.75*k,cut=Math.round(hl*0.8/STEP);
+  const hs=ln.t==='slide'?.7:1,hl=1.7*k*hs,hw=0.75*k*hs,cut=Math.round(hl*0.8/STEP);
   if(body.length>cut+2)body=body.slice(0,body.length-cut);
   const bx=end[0]-ux*hl,by=end[1]-uy*hl;
   return {hit:toD(dn),d:toD(body),head:[end,[bx+nx*hw,by+ny*hw],[bx-nx*hw,by-ny*hw]].map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ')};
@@ -389,7 +391,7 @@ function drawLine(ln,parent,i){
   const sh=lineShape(ln,Kof(play().mode)),g=el('g',{class:'ln','data-i':i},parent);
   el('path',{class:'hit',d:sh.hit},g);
   el('path',{class:'body '+ln.t+(sh.cls||''),d:sh.d},g);
-  if(sh.head)el('polygon',{class:'head',points:sh.head},g);
+  if(sh.head)el('polygon',{class:'head '+ln.t,points:sh.head},g);
 }
 function renderLines(){gL.textContent='';frame().lines.forEach((ln,i)=>drawLine(ln,gL,i));}
 
@@ -521,9 +523,10 @@ function tick(now){
     if(now-A.t0>=hold){
       if(A.i>=A.seq.length-1){stopAnim();return;}
       A.phase='move';A.t0=now;A.fns=movers(A.seq[A.i],A.seq[A.i+1]);gL.style.opacity=.35;
+      A.dur=JSON.stringify(A.seq[A.i].pos)===JSON.stringify(A.seq[A.i+1].pos)?1:MOVE/sp; // 站位没变的步骤（纯说明）不等动画
     }
   }else{
-    const u=(now-A.t0)/(MOVE/sp);
+    const u=(now-A.t0)/A.dur;
     if(u>=1){A.i++;fi=Math.min(A.i,n-1);A.phase='hold';A.t0=now;gL.style.opacity=1;const f=A.seq[A.i];for(const id in nodes)setPos(id,f.pos[id]);
       if(A.i<n)renderLines();else gL.textContent='';renderSteps();}
     else{const e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;for(const id in nodes)setPos(id,A.fns[id](e));}
@@ -676,6 +679,59 @@ const LIB=[
  {a:[['pass',2,1]],zh:'{2} 把球传给切入的 {1}',en:'{2} passes to {1} on the cut'}],
  endZh:'{1} 上篮。如果没有机会，{5} 上提到弧顶接球，重新组织',endEn:'{1} finishes. If nothing is open, {5} steps out to the top for the ball and the offense resets'}
 ];
+/* 联防模板：我方是防守（红色，{1}-{5}），对方进攻（蓝色）。off/def 是起始站位；每步 a 是进攻动作，d 是防守人的新位置 */
+const ZI={off:[[25,31],[43,21],[7,21],[46,5],[4,5]],offHP:[[25,31],[43,21],[7,21],[46,5],[25,19.5]],
+ d23:[[19.5,25],[30.5,25],[13,10],[37,10],[25,9]],d32:[[25,25.5],[12,20],[38,20],[18,8],[32,8]]};
+LIB.push(
+{zone:1,zh:'2-3 联防：外线轮转',en:'2-3 Zone: perimeter rotation',off:ZI.off,def:ZI.d23,ball:1,steps:[
+ {a:[],d:{},zh:'2-3 联防站位：{1}{2} 在上线，{3}{4} 在两侧低位，{5} 守篮下。人人举手，眼睛看球',en:'2-3 zone set: {1} and {2} up top, {3} and {4} low on each side, {5} in front of the basket. Hands up, eyes on the ball'},
+ {a:[['pass',1,2]],d:{2:[39.5,22],1:[25,20],4:[38,9],5:[29.5,8.5],3:[20,8]},zh:'球传到侧翼：{2} 上去防球；{1} 退到罚球线堵中路；{4} 往底角方向靠，{5} 移到球侧低位，{3} 收进禁区护篮',en:'Ball to the wing: {2} closes out on the ball. {1} drops to the free throw line. {4} leans toward the corner, {5} slides to the ball-side block, {3} sinks into the paint'},
+ {a:[['pass',2,4]],d:{4:[43,6.5],2:[38,17],5:[33,7],3:[25,8],1:[27,19]},zh:'球传到底角：{4} 出去防球；{5} 补到球侧低位，{3} 补到篮下中间；{2} 回收一步，{1} 守住罚球线',en:'Ball to the corner: {4} closes out. {5} takes the ball-side block and {3} fills the middle. {2} sags one step and {1} holds the free throw line'},
+ {a:[['pass',4,2]],d:{2:[39.5,22],1:[25,20],4:[38,9],5:[29.5,8.5],3:[20,8]},zh:'球回传侧翼：大家回到上一步的位置，{2} 再上去防球',en:'Ball back to the wing: everyone returns to the previous spots and {2} closes out again'},
+ {a:[['pass',2,1]],d:{1:[19.5,25],2:[30.5,25],3:[13,10],4:[37,10],5:[25,9]},zh:'球回到弧顶：全队回到起始站位',en:'Ball back to the top: the whole team returns to the starting set'},
+ {a:[['pass',1,3]],d:{1:[10.5,22],2:[25,20],3:[12,9],5:[20.5,8.5],4:[30,8]},zh:'球转移到另一侧：轮转方向相反。{1} 防球，{2} 退到罚球线，{3} 靠向底角，{5} 移到球侧低位，{4} 收进禁区',en:'Ball swings to the other side: same slides, mirrored. {1} takes the ball, {2} drops to the free throw line, {3} leans to the corner, {5} slides ball side, {4} sinks into the paint'},
+ {a:[['pass',3,4]],d:{4:[43,6.5],5:[33,7],3:[25,8],2:[38,17],1:[27,19]},zh:'长传到弱侧底角（最危险的一传）：球在空中时全队一起跑。{4} 扑向底角，其他人整体横移',en:'Skip pass to the far corner (the most dangerous pass): everyone moves while the ball is in the air. {4} sprints to the corner and the rest shift across together'}],
+ endZh:'要点：球动人就动；离球最近的人上去防球，其他人往球的方向收；不要让球轻松进到篮下',endEn:'Keys: move when the ball moves. The nearest defender takes the ball and everyone else shifts toward it. Never let the ball get to the basket easily'},
+{zone:1,zh:'2-3 联防：球进高位和突破',en:'2-3 Zone: high post and drive',off:ZI.offHP,def:[[20.5,24.5],[29.5,24.5],[13,10],[37,10],[25,9]],ball:1,steps:[
+ {a:[],d:{},zh:'对方在罚球线站了一个人（高位）。这是 2-3 联防最怕的位置：{5} 要留意他，{1}{2} 夹紧，不让球轻易传进去',en:'The offense puts a player at the free throw line (high post). This is the soft spot of the 2-3: {5} watches him, {1} and {2} pinch so the pass is not easy'},
+ {a:[['pass',1,5]],d:{5:[25,15.5],1:[21,21.5],2:[29,21.5],3:[19,8],4:[31,8]},zh:'球进高位：{5} 上提防球，不让他转身投篮；{3}{4} 向禁区收，保护篮下；{1}{2} 回头骚扰，抢回传球',en:'Ball into the high post: {5} steps up so he cannot turn and shoot. {3} and {4} pinch in to protect the basket. {1} and {2} turn and dig at the ball'},
+ {a:[['pass',5,4]],d:{4:[43,6.5],5:[32,8],3:[25,8],2:[38,17],1:[28,17.5]},zh:'高位把球分到底角：{4} 出去防球，{5} 立刻退回球侧低位，{3} 补中间，{1} 接管高位',en:'High post kicks to the corner: {4} closes out, {5} drops right back to the ball-side block, {3} fills the middle, {1} takes the high post'},
+ {a:[['pass',4,2]],d:{2:[39.5,22],4:[38,9],5:[29.5,8.5],3:[20,8],1:[28.5,20.5]},zh:'球回到侧翼：{2} 防球，{1} 继续挡在高位身前',en:'Ball back to the wing: {2} takes the ball and {1} stays in front of the high post'},
+ {a:[['dribble',2,[[38.5,19],[33.5,16]]]],d:{2:[36,18.5],1:[30,17.5],5:[29,11],4:[37,8],3:[22,8]},zh:'侧翼向中路运球突破：{2} 跟住，{1} 从罚球线过来堵，两人“关门”；{5} 在篮下等着补防，不要全扑上去',en:'Wing drives to the middle: {2} stays with him and {1} comes over from the free throw line to close the gap together. {5} waits at the rim to help. Do not all rush the ball'}],
+ endZh:'要点：球进中路，全队向内收；球传出去，再向外扩。先保护篮下，再出去防外线',endEn:'Keys: when the ball goes inside, everyone pinches in. When it goes back out, expand. Protect the basket first, then go out to shooters'},
+{zone:1,zh:'3-2 联防：外线轮转',en:'3-2 Zone: perimeter rotation',off:ZI.off,def:ZI.d32,ball:1,steps:[
+ {a:[],d:{},zh:'3-2 联防站位：{1} 在弧顶，{2}{3} 在两侧侧翼，{4}{5} 在两侧低位。上面三个人张开手，专门干扰外线投篮和传球',en:'3-2 zone set: {1} at the top, {2} and {3} on the wings, {4} and {5} low on each side. The top three spread their arms to bother outside shots and passes'},
+ {a:[['pass',1,2]],d:{3:[39.5,22],1:[29,21],2:[21,17],5:[37,8],4:[25,8]},zh:'球传到侧翼：{3} 防球；{1} 退到球侧肘区；弱侧的 {2} 收到罚球线；{5} 向底角方向靠，{4} 移到篮下中间',en:'Ball to the wing: {3} takes the ball. {1} drops to the ball-side elbow. Weak-side {2} sinks to the free throw line. {5} leans toward the corner and {4} moves to the middle of the paint'},
+ {a:[['pass',2,4]],d:{5:[43,6.5],4:[32,7.5],3:[38,16.5],1:[28,19],2:[21,9]},zh:'球传到底角（3-2 的弱点）：{5} 出去防球，{4} 横移到球侧低位，弱侧的 {2} 下沉补到篮下，{3} 回收，{1} 守住罚球线',en:'Ball to the corner (the weak spot of the 3-2): {5} closes out, {4} slides to the ball-side block, weak-side {2} drops to cover the basket, {3} sags, {1} holds the free throw line'},
+ {a:[['pass',4,2]],d:{3:[39.5,22],1:[29,21],2:[21,17],5:[37,8],4:[25,8]},zh:'球回传侧翼：大家回到上一步的位置，{3} 再上去防球',en:'Ball back to the wing: everyone returns to the previous spots and {3} closes out again'},
+ {a:[['pass',2,1]],d:{1:[25,25.5],2:[12,20],3:[38,20],4:[18,8],5:[32,8]},zh:'球回到弧顶：全队回到起始站位',en:'Ball back to the top: the whole team returns to the starting set'},
+ {a:[['pass',1,3]],d:{2:[10.5,22],1:[21,21],3:[29,17],4:[13,8],5:[25,8]},zh:'球转移到另一侧：轮转方向相反。{2} 防球，{1} 退到球侧肘区，{3} 收到罚球线，{4} 靠向底角，{5} 移到篮下中间',en:'Ball swings to the other side: same slides, mirrored. {2} takes the ball, {1} drops to the ball-side elbow, {3} sinks to the free throw line, {4} leans to the corner, {5} moves to the middle'},
+ {a:[['pass',3,4]],d:{5:[43,6.5],4:[32,7.5],3:[38,16.5],1:[28,19],2:[21,9]},zh:'长传到弱侧底角：{5} 要跑最远的路去防球，传球一出手就要起跑；其他人整体横移补位',en:'Skip pass to the far corner: {5} has the longest run, so he must go the moment the pass leaves the hand. The rest shift across together'}],
+ endZh:'要点：3-2 外线强，底角和篮下弱。球一到底角，弱侧的人必须下沉补篮下',endEn:'Keys: the 3-2 is strong outside and weak in the corners and at the rim. When the ball goes to the corner, the weak side must drop to the basket'},
+{zone:1,zh:'3-2 联防：高位和底线突破',en:'3-2 Zone: high post and baseline drive',off:ZI.offHP,def:[[25,24],[12,20],[38,20],[18,8],[32,8]],ball:1,steps:[
+ {a:[],d:{},zh:'对方在高位站了一个人。3-2 的中路是空的：{1} 稍微后撤挡住传球路线，{4}{5} 随时准备上提',en:'The offense puts a player in the high post. The middle of the 3-2 is open: {1} sags a little into the passing lane, and {4} and {5} get ready to step up'},
+ {a:[['pass',1,5]],d:{5:[26.5,15.5],4:[25,8],1:[25,23],2:[15,17],3:[35,17]},zh:'球进高位：{5} 上提防球，{4} 移到篮下中间一个人护筐；{2}{3} 向内收，{1} 回头骚扰',en:'Ball into the high post: {5} steps up on the ball and {4} moves to the middle to guard the rim alone. {2} and {3} pinch in and {1} turns to dig'},
+ {a:[['pass',5,4]],d:{3:[43,7],5:[32,8],4:[25,8],1:[36,20],2:[21.5,17]},zh:'高位分球到底角：离底角最近的 {3} 下去防球；{5} 退回球侧低位，{1} 补到侧翼，{2} 收到罚球线',en:'High post kicks to the corner: {3}, the closest defender, drops to take the ball. {5} drops back to the ball-side block, {1} fills the wing, {2} sinks to the free throw line'},
+ {a:[['pass',4,2]],d:{1:[39.5,22],3:[39,9],5:[31,8],4:[24,8],2:[21.5,17.5]},zh:'球回到侧翼：{1} 防球。这时 {1} 和 {3} 换了位置，没关系：联防是守区域，谁近谁防',en:'Ball back to the wing: {1} takes the ball. {1} and {3} have traded spots, and that is fine. In a zone you guard an area, and the closest defender takes the ball'},
+ {a:[['dribble',2,[[44,13],[40.5,7]]]],d:{3:[37,5],1:[44,9.5],5:[31,8],4:[25,8],2:[22.5,16.5]},zh:'侧翼沿底线突破：{3} 抢先站到底线堵路，{1} 跟上夹击；{5}{4} 守住篮下，不让他传给内线',en:'Wing drives the baseline: {3} beats him to the spot and cuts off the baseline, and {1} follows to trap. {5} and {4} hold the paint so he cannot pass inside'}],
+ endZh:'要点：底线不能丢。堵住底线，把他逼回有队友帮忙的中路',endEn:'Keys: never give up the baseline. Cut it off and force him back to the middle where the help is'}
+);
+function buildZone(tp){
+  const pos={},r=Rof('half'),frames=[];
+  for(let i=0;i<5;i++){pos['o'+i]=tp.def[i].slice();pos['d'+i]=tp.off[i].slice();}
+  pos.ball=[0,0];let holder='d'+(tp.ball-1);
+  const all=tp.steps.concat([{a:[],d:{},zh:tp.endZh,en:tp.endEn,end:1}]);
+  for(const st of all){
+    const f={pos:clone(pos),holder,lines:[],note:{zh:st.zh,en:st.en}};attachBall(f,'half');let pass=null;
+    for(const a of st.a){if(a[0]==='pass'){pass=a;continue;}const id='d'+(a[1]-1);f.lines.push({t:a[0],pts:[pos[id].slice()].concat(a[2])});pos[id]=a[2][a[2].length-1].slice();}
+    if(pass){f.lines.push({t:'pass',pts:passPts(f.pos['d'+(pass[1]-1)],pos['d'+(pass[2]-1)],r)});holder='d'+(pass[2]-1);}
+    for(const k in st.d){const id='o'+(k-1),A=pos[id],B=st.d[k],d=dist(A,B);
+      if(d>2.5)f.lines.push({t:'slide',pts:[[A[0]+(B[0]-A[0])/d*r,A[1]+(B[1]-A[1])/d*r],B.slice()]}); // 防守滑步：红色细箭头
+      pos[id]=B.slice();}
+    frames.push(f);
+  }
+  return frames;
+}
 function buildLib(tp){
   const pos={},B=[25,5.25],r=Rof('half'),frames=[];
   for(let i=0;i<5;i++){const q=tp.start[i],d=dist(q,B)||1;pos['o'+i]=q.slice();pos['d'+i]=[q[0]+(B[0]-q[0])/d*4.5,q[1]+(B[1]-q[1])/d*4.5];}
@@ -695,8 +751,9 @@ $('#libBtn').onclick=()=>{
   LIB.forEach(tp=>{const b=document.createElement('button');b.textContent=S.lang==='en'?tp.en:tp.zh;
     if(S.lang==='both'){const m=document.createElement('small');m.className='en';m.textContent=tp.en;b.appendChild(m);}
     b.onclick=()=>{const c=play(),p=newPlayObj(S.lang==='en'?tp.en:S.lang==='zh'?tp.zh:tp.zh+' '+tp.en,S.roster,c);
-      p.mode='half';p.n=5;p.off=true;p.showDef=false;p.frames=buildLib(tp);
-      const j=+si.value||0,x=p.lineup[0];p.lineup[0]=p.lineup[j];p.lineup[j]=x; // 选定的发起人放到 1 号位
+      p.mode='half';p.n=5;
+      if(tp.zone){p.off=false;p.showDef=true;p.frames=buildZone(tp);}
+      else{p.off=true;p.showDef=false;p.frames=buildLib(tp);const j=+si.value||0,x=p.lineup[0];p.lineup[0]=p.lineup[j];p.lineup[j]=x;} // 选定的发起人放到 1 号位
       S.plays.push(p);S.cur=p.id;fi=0;sel=null;passSel=null;undoStack=[];save();$('#libDlg').close();renderAll();};
     box.appendChild(b);});
   $('#libDlg').showModal();
