@@ -255,7 +255,7 @@ function convPt(p,to,side){
   if(to==='full')return side==='left'?[p[1],50-p[0]]:[84-p[1],p[0]];
   return side==='left'?[50-p[1],Math.min(p[0],44)]:[p[1],Math.min(84-p[0],44)];
 }
-function convFrame(f,to,side){const g={pos:{},holder:f.holder,lines:f.lines.map(l=>({t:l.t,pts:l.pts.map(p=>convPt(p,to,side))}))};for(const id in f.pos)g.pos[id]=convPt(f.pos[id],to,side);attachBall(g,to);return g;}
+function convFrame(f,to,side){const g={pos:{},holder:f.holder,lines:f.lines.map(l=>({t:l.t,pts:l.pts.map(p=>convPt(p,to,side))}))};for(const id in f.pos)g.pos[id]=convPt(f.pos[id],to,side);if(f.note)g.note=f.note;if(f.ph)g.ph=f.ph;attachBall(g,to);return g;}
 function mirrorFrame(f,mode){const g=clone(f);for(const id in g.pos)g.pos[id][0]=84-g.pos[id][0];g.lines.forEach(l=>l.pts.forEach(q=>{q[0]=84-q[0];}));attachBall(g,mode);return g;}
 function swapFrame(f,p){const g=clone(f);for(let i=0;i<5;i++){const a=g.pos['o'+i];g.pos['o'+i]=g.pos['d'+i];g.pos['d'+i]=a;}
   if(g.holder)g.holder=(g.holder[0]==='o'?'d':'o')+g.holder[1];
@@ -310,9 +310,17 @@ function halfCourt(g){
 }
 const ROT={0:'',90:'matrix(0 1 -1 0 42 0)',180:'matrix(-1 0 0 -1 50 42)',270:'matrix(0 -1 1 0 0 50)'};
 const viewRot=()=>{const p=play();return p.mode==='half'?p.rot:0;};
+let IND={x:25,y:-2,fs:1.9};
+function renderInd(){
+  gI.textContent='';
+  const p=play(),f=frame(),off=f.ph?f.ph==='o':p.off,ik=off?'indOff':'indDef';
+  let label=(S.team||TX[S.lang==='en'?'en':'zh'].us)+' '+(S.lang==='both'?TX.zh[ik]+' · '+TX.en[off?'off':'def']:TX[S.lang][ik]);
+  if(p.mode==='full')label=(off?p.atk:other(p.atk))==='left'?'← '+label:label+' →';
+  el('text',{class:'ind',x:IND.x,y:IND.y,'font-size':IND.fs},gI).textContent=label;
+}
 function renderCourt(){
-  gC.textContent='';gI.textContent='';
-  const p=play();const ik=p.off?'indOff':'indDef';let W,H,top,fs,label=(S.team||TX[S.lang==='en'?'en':'zh'].us)+' '+(S.lang==='both'?TX.zh[ik]+' · '+TX.en[p.off?'off':'def']:TX[S.lang][ik]);
+  gC.textContent='';
+  const p=play();let W,H,top,fs;
   if(p.mode==='half'){
     const r=p.rot;W=r%180?42:50;H=r%180?50:42;top=4.4;fs=1.9;
     if(ROT[r])gV.setAttribute('transform',ROT[r]);else gV.removeAttribute('transform');
@@ -320,10 +328,9 @@ function renderCourt(){
   }else{
     W=84;H=50;top=5.6;fs=2.6;gV.removeAttribute('transform');
     halfCourt(el('g',{transform:'matrix(0 -1 1 0 0 50)'},gC));halfCourt(el('g',{transform:'matrix(0 1 -1 0 84 0)'},gC));
-    label=actSide(p)==='left'?'← '+label:label+' →';
   }
   svg.setAttribute('viewBox','-3 '+(-top)+' '+(W+6)+' '+(H+top+3));
-  el('text',{class:'ind',x:W/2,y:-top/2-0.1,'font-size':fs},gI).textContent=label;
+  IND={x:W/2,y:-top/2-0.1,fs};renderInd();
 }
 
 /* ---------- 棋子 ---------- */
@@ -431,7 +438,7 @@ function renderSteps(){
   const box=$('#chips'),p=play();box.textContent='';
   p.frames.forEach((f,i)=>{const b=document.createElement('button');b.textContent=i+1;if(i===fi)b.className='on';b.onclick=()=>gotoStep(i);box.appendChild(b);});
   const on=box.querySelector('.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'nearest'});
-  renderNote();
+  renderNote();renderInd();
   setTxt($('#playBtn'),anim?'stopB':'playB');
 }
 function renderBar(){
@@ -714,23 +721,34 @@ LIB.push(
  {a:[['pass',5,4]],d:{3:[43,7],5:[32,8],4:[25,8],1:[36,20],2:[21.5,17]},zh:'高位分球到底角：离底角最近的 {3} 下去防球；{5} 退回球侧低位，{1} 补到侧翼，{2} 收到罚球线',en:'High post kicks to the corner: {3}, the closest defender, drops to take the ball. {5} drops back to the ball-side block, {1} fills the wing, {2} sinks to the free throw line'},
  {a:[['pass',4,2]],d:{1:[39.5,22],3:[39,9],5:[31,8],4:[24,8],2:[21.5,17.5]},zh:'球回到侧翼：{1} 防球。这时 {1} 和 {3} 换了位置，没关系：联防是守区域，谁近谁防',en:'Ball back to the wing: {1} takes the ball. {1} and {3} have traded spots, and that is fine. In a zone you guard an area, and the closest defender takes the ball'},
  {a:[['dribble',2,[[44,13],[40.5,7]]]],d:{3:[37,5],1:[44,9.5],5:[31,8],4:[25,8],2:[22.5,16.5]},zh:'侧翼沿底线突破：{3} 抢先站到底线堵路，{1} 跟上夹击；{5}{4} 守住篮下，不让他传给内线',en:'Wing drives the baseline: {3} beats him to the spot and cuts off the baseline, and {1} follows to trap. {5} and {4} hold the paint so he cannot pass inside'}],
- endZh:'要点：底线不能丢。堵住底线，把他逼回有队友帮忙的中路',endEn:'Keys: never give up the baseline. Cut it off and force him back to the middle where the help is'}
+ endZh:'要点：底线不能丢。堵住底线，把他逼回有队友帮忙的中路',endEn:'Keys: never give up the baseline. Cut it off and force him back to the middle where the help is'},
+{zone:1,full:1,zh:'3-2 联防：压迫抢断打反击',en:'3-2 Zone: pressure, steal and fast break',off:[[25,33],[43,21],[7,21],[46,5],[4,5]],def:ZI.d32,ball:1,steps:[
+ {a:[],d:{1:[25,28],2:[13,23],3:[37,23]},zh:'3-2 的上面三个人离球近，最适合压迫。{1} 贴上去逼持球人；{2}{3} 上提半步，举手站在传球路线上。{4}{5} 留在篮下不要动',en:'The top three of the 3-2 are close to the ball, so they can pressure. {1} crowds the ball handler. {2} and {3} step up half a step with hands up in the passing lanes. {4} and {5} stay home at the basket'},
+ {a:[],steal:[1,3,[36.5,26]],d:{3:[36.5,26]},o:{},zh:'对方被逼得传出一个又高又慢的球：{3} 看准了向前一步，抢在接球人前面把球断下来！不要从背后伸手，会犯规',en:'The pressure forces a slow, high pass: {3} reads it, steps in front of the receiver and steals the ball. Do not reach from behind, that is a foul'},
+ {ph:'o',a:[],m:[['dribble',3,[[35.5,40],[33,56],[31.5,65]]],['cut',1,[[22,44],[20.5,60],[22,73]]],['cut',2,[[8,40],[8,58],[10,70]]],['cut',4,[[20,24],[22,40]]],['cut',5,[[30,22],[29,36]]]],d:{},o:{1:[28,70],2:[42,50],3:[10,36],4:[44,22],5:[6,20]},zh:'断到球马上反击！{3} 沿中路快速运球；{1}{2} 分两边全速往前冲，要跑到球的前面；{4}{5} 跟在后面保护',en:'Steal and go! {3} pushes the ball up the middle. {1} and {2} sprint wide on both sides and get ahead of the ball. {4} and {5} trail for safety'},
+ {a:[],pass2:[3,1],d:{},o:{},zh:'对方只有一个人退回来堵 {3}：{3} 不要硬冲，把球传给跑在前面的 {1}',en:'Only one defender gets back and he stops {3}: {3} does not force it and passes ahead to {1}'}],
+ endZh:'{1} 上篮得分。要点：断球后往前看、往前传，少运球；没断到球就马上回到 3-2 站位，{4}{5} 始终留在篮下，不要五个人一起赌抢断',endEn:'{1} lays it in. Keys: after a steal, look ahead and pass ahead, with few dribbles. If the steal is missed, get straight back into the 3-2. {4} and {5} always stay home, so never gamble with all five'}
 );
 function buildZone(tp){
   const pos={},r=Rof('half'),frames=[];
   for(let i=0;i<5;i++){pos['o'+i]=tp.def[i].slice();pos['d'+i]=tp.off[i].slice();}
-  pos.ball=[0,0];let holder='d'+(tp.ball-1);
+  pos.ball=[0,0];let holder='d'+(tp.ball-1),ph=null;
   const all=tp.steps.concat([{a:[],d:{},zh:tp.endZh,en:tp.endEn,end:1}]);
   for(const st of all){
-    const f={pos:clone(pos),holder,lines:[],note:{zh:st.zh,en:st.en}};attachBall(f,'half');let pass=null;
+    if(st.ph)ph=st.ph;
+    const f={pos:clone(pos),holder,lines:[],note:{zh:st.zh,en:st.en}};if(ph)f.ph=ph;attachBall(f,'half');let pass=null;
     for(const a of st.a){if(a[0]==='pass'){pass=a;continue;}const id='d'+(a[1]-1);f.lines.push({t:a[0],pts:[pos[id].slice()].concat(a[2])});pos[id]=a[2][a[2].length-1].slice();}
     if(pass){f.lines.push({t:'pass',pts:passPts(f.pos['d'+(pass[1]-1)],pos['d'+(pass[2]-1)],r)});holder='d'+(pass[2]-1);}
     for(const k in st.d){const id='o'+(k-1),A=pos[id],B=st.d[k],d=dist(A,B);
       if(d>2.5)f.lines.push({t:'slide',pts:[[A[0]+(B[0]-A[0])/d*r,A[1]+(B[1]-A[1])/d*r],B.slice()]}); // 防守滑步：红色细箭头
       pos[id]=B.slice();}
+    if(st.steal){f.lines.push({t:'pass',pts:passPts(f.pos['d'+(st.steal[0]-1)],st.steal[2],r)});holder='o'+(st.steal[1]-1);} // 传球被我方断下
+    for(const m of st.m||[]){const id='o'+(m[1]-1);f.lines.push({t:m[0],pts:[pos[id].slice()].concat(m[2])});pos[id]=m[2][m[2].length-1].slice();} // 我方带线的跑动（反击）
+    if(st.pass2){f.lines.push({t:'pass',pts:passPts(f.pos['o'+(st.pass2[0]-1)],pos['o'+(st.pass2[1]-1)],r)});holder='o'+(st.pass2[1]-1);}
+    for(const k in st.o||{})pos['d'+(k-1)]=st.o[k].slice(); // 对方不画线的移动
     frames.push(f);
   }
-  return frames;
+  return tp.full?frames.map(f=>convFrame(f,'full','left')):frames;
 }
 function buildLib(tp){
   const pos={},B=[25,5.25],r=Rof('half'),frames=[];
@@ -752,7 +770,7 @@ $('#libBtn').onclick=()=>{
     if(S.lang==='both'){const m=document.createElement('small');m.className='en';m.textContent=tp.en;b.appendChild(m);}
     b.onclick=()=>{const c=play(),p=newPlayObj(S.lang==='en'?tp.en:S.lang==='zh'?tp.zh:tp.zh+' '+tp.en,S.roster,c);
       p.mode='half';p.n=5;
-      if(tp.zone){p.off=false;p.showDef=true;p.frames=buildZone(tp);}
+      if(tp.zone){p.off=false;p.showDef=true;p.frames=buildZone(tp);if(tp.full){p.mode='full';p.atk='right';}}
       else{p.off=true;p.showDef=false;p.frames=buildLib(tp);const j=+si.value||0,x=p.lineup[0];p.lineup[0]=p.lineup[j];p.lineup[j]=x;} // 选定的发起人放到 1 号位
       S.plays.push(p);S.cur=p.id;fi=0;sel=null;passSel=null;undoStack=[];save();$('#libDlg').close();renderAll();};
     box.appendChild(b);});

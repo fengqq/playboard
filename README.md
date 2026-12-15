@@ -17,7 +17,7 @@ A free, open-source basketball play board for coaches and parents teaching kids.
 | 自由画笔：随手标注，画一个圈会自动变成半透明区域 | Free pen for annotations. Draw a loop and it becomes a shaded zone |
 | 分步保存，点「加一步」后人和球自动走到线的终点 | Build a play step by step. "Add step" moves players and the ball to the end of their lines |
 | 内置经典战术库：挡拆顺下、挡拆外弹、传切、反跑、牛角、三角进攻、手递手、弱侧掩护、UCLA 切，每一步都有中英文说明 | Built-in classic plays: pick and roll, pick and pop, give and go, backdoor cut, Horns, Triangle, dribble handoff, screen away, UCLA cut, each step with a note in Chinese and English |
-| 内置联防教学：2-3 联防和 3-2 联防各两套（外线轮转、球进高位和突破），进攻传导球，防守随球移动，红色细箭头标出每个防守人的滑步 | Built-in zone defense lessons: two each for the 2-3 and 3-2 zones (perimeter rotation, high post and drives). The offense moves the ball, the defense shifts with it, and thin red arrows show each defender's slide |
+| 内置联防教学：2-3 联防和 3-2 联防各两套（外线轮转、球进高位和突破），进攻传导球，防守随球移动，红色细箭头标出每个防守人的滑步；另有全场的「3-2 压迫抢断打反击」 | Built-in zone defense lessons: two each for the 2-3 and 3-2 zones (perimeter rotation, high post and drives). The offense moves the ball, the defense shifts with it, and thin red arrows show each defender's slide. Also a full-court "3-2 pressure, steal and fast break" |
 | 传球可以先点传球人、再点接球人；画完线直接点播放就能预览 | Pass by tapping the passer and then the receiver. Press Play right after drawing to preview |
 | 人数可选 1v1 到 5v5；每一步可以加自己的说明文字 | Choose 1v1 up to 5v5. Add your own note to any step |
 | 一键播放动画，可调速度 | Play the steps back as an animation, with speed control |
